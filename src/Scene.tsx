@@ -11,8 +11,16 @@ import {
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { byId } from "./anatomy";
+import { bakeTransform } from "./bake-transform";
 import { fitDistance, framingCenter, surfacePoints } from "./framing";
 import { emphasis, pickTarget, type ViewerState } from "./state";
+
+// The model is meshopt-compressed. Its decoder (about 8 KB gzipped, WebAssembly
+// inline) is imported when a model loads rather than with the page.
+const meshoptDecoder = () =>
+  import("three/addons/libs/meshopt_decoder.module.js").then(
+    (module) => module.MeshoptDecoder,
+  );
 export type CameraCommand = {
   key: number;
   direction: "left" | "right" | "up" | "down";
@@ -321,11 +329,16 @@ export default function Scene(props: Props) {
           bytes.set(chunk, offset);
           offset += chunk.length;
         }
-        const gltf = await new GLTFLoader().parseAsync(bytes.buffer, "");
+        const gltf = await new GLTFLoader()
+          .setMeshoptDecoder(await meshoptDecoder())
+          .parseAsync(bytes.buffer, "");
         const loaded: Part[] = [];
         gltf.scene.traverse((obj) => {
           if (obj instanceof Mesh) {
             if (!byId[obj.name]) throw Error("Unknown model structure");
+            // Parts render this geometry on its own, so bake in the node
+            // transform that the compressed model's quantization relies on.
+            obj.geometry = bakeTransform(obj);
             loaded.push({ id: obj.name, geometry: obj.geometry });
             geometries.push(obj.geometry);
             const mats = Array.isArray(obj.material)

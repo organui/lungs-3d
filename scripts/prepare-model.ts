@@ -1,11 +1,12 @@
 import { mkdir } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { Document, NodeIO } from "@gltf-transform/core";
+import { Document } from "@gltf-transform/core";
 import { simplify, weld } from "@gltf-transform/functions";
 import { MeshoptSimplifier } from "meshoptimizer";
 import { BufferGeometry, Float32BufferAttribute, Color } from "three";
 import { leaves, ancestors } from "../src/anatomy";
 import inputs from "./model-inputs.json";
+import { compress, modelIO } from "./compress-model";
 const hash = (b: Uint8Array) => createHash("sha256").update(b).digest("hex");
 await mkdir(".asset-cache/objs", { recursive: true });
 for (const input of inputs.objects) {
@@ -222,7 +223,7 @@ const runtimeCounts = Object.fromEntries(
       ];
     }),
 );
-const bytes = await new NodeIO().writeBinary(doc);
+const bytes = await (await modelIO()).writeBinary(await compress(doc));
 await Bun.write("public/models/lungs.glb", bytes);
 await Bun.write(
   "public/models/manifest.json",
