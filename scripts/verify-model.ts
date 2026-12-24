@@ -1,8 +1,8 @@
-import { NodeIO } from "@gltf-transform/core";
 import { createHash } from "node:crypto";
 import { strict as assert } from "node:assert";
 import { leaves, leafIds, byId } from "../src/anatomy";
 import manifest from "../public/models/manifest.json";
+import { readCompressed } from "./compress-model";
 const data = new Uint8Array(
   await Bun.file("public/models/lungs.glb").arrayBuffer(),
 );
@@ -11,7 +11,7 @@ assert.equal(
   manifest.runtime.sha256,
 );
 assert.equal(data.length, manifest.runtime.bytes);
-const doc = await new NodeIO().readBinary(data),
+const doc = await readCompressed(data),
   nodes = doc.getRoot().listNodes();
 assert.equal(nodes.length, 20);
 assert.deepEqual(

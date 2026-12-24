@@ -39,8 +39,8 @@
   },
   "runtime": {
     "file": "lungs.glb",
-    "bytes": 3901260,
-    "sha256": "b2b19e5f7473036598e3552a5835a4ebc0f55c786ddd00863cb6a170409ed346"
+    "bytes": 980080,
+    "sha256": "389bdcadbc3fc0961b2556e6b48731fe965e58e0789ce8583848ab00d4f63047"
   },
   "structures": [
     {
